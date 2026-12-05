@@ -1,7 +1,8 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, checking, focused, layout, panes, run, spaces, theme, window } from "herdr";
-import { groupedRows, relativeTime, tileColor, workspaceRows } from "./model.js";
+import { agents, checking, focused, layout, machines, nextCommand, openOverlay, panes, props, run, settings, spaces, theme, window } from "herdr";
+import { clearFilters, DisplayMenu, displayState, MENU_HEIGHT, MENU_WIDTH, PANEL_WIDTH } from "./display.js";
+import { filterChoices, groupedRows, relativeTime, tileColor, workspaceRows } from "./model.js";
 
 const MOD = "herdr-paseo";
 
@@ -36,7 +37,7 @@ function openAgent(row) {
   run("agent.focus", { terminal: row.id });
 }
 
-function workspaceRow(row, palette, now) {
+function workspaceRow(row, palette, now, prefs) {
   const background = row.selected ? palette.selected : palette.background;
   const statusIcon = { working: "working", blocked: "alert", done: "check" }[row.status];
   const tile = h_flex().size(16).relative().flex_none().rounded(4).items_center().justify_center()
@@ -45,20 +46,26 @@ function workspaceRow(row, palette, now) {
     .items_center().justify_center().bg(background)
     .child(icon(statusIcon, 10, palette[row.status === "done" ? "review" : row.status])));
 
-  const time = relativeTime(row.timestamp, now);
-  const meta = h_flex().w_full().h(16).min_w(0).gap(4).items_center().overflow_hidden()
-    .child(icon("folder", 12, palette.dim)).child(label(row.project, 12, palette.muted).min_w(0).max_w(125).truncate());
-  if (row.machine) meta.child(label("·", 12, palette.dim).flex_none())
-    .child(icon("server", 12, palette.dim)).child(label(row.machine, 12, palette.muted).min_w(0).truncate());
+  const title = (prefs.title === "branch" && row.branch) || row.title;
+  const time = prefs.show.time ? relativeTime(row.timestamp, now) : "";
+  const details = [
+    prefs.show.project && ["folder", row.project], prefs.show.branch && row.branch && ["branch", row.branch],
+    prefs.show.host && row.machine && ["server", row.machine],
+  ].filter(Boolean);
+  const meta = h_flex().w_full().h(16).min_w(0).gap(4).items_center().overflow_hidden();
+  for (const [index, [glyph, text]] of details.entries()) {
+    if (index) meta.child(label("·", 12, palette.dim).flex_none());
+    meta.child(icon(glyph, 12, palette.dim)).child(label(text, 12, palette.muted).min_w(0).max_w(125).truncate());
+  }
 
-  return button(h_flex().w_full().h(52).flex_none().pl(16).pr(12).pt(8).gap(8).items_start()
-    .rounded(9).bg(background), row.id, row.title, palette, () => openAgent(row))
+  return button(h_flex().w_full().h(details.length ? 52 : 36).flex_none().pl(16).pr(12).pt(8).gap(8).items_start()
+    .rounded(9).bg(background), row.id, title, palette, () => openAgent(row))
     .when(row.selected, (element) => element.hover((style) => style.bg(palette.selected)))
     .tooltip([row.title, [row.path, row.machine].filter(Boolean).join(" · ")].filter(Boolean).join("\n"))
     .child(div().h(20).flex_none().flex().items_center().child(tile))
     .child(v_flex().flex_1().min_w(0)
       .child(h_flex().w_full().h(20).items_center().gap(8)
-        .child(label(row.title, 14, palette.title).flex_1().min_w(0).truncate())
+        .child(label(title, 14, palette.title).flex_1().min_w(0).truncate())
         .when(Boolean(time), (element) => element.child(label(time, 12, palette.dim).flex_none())))
       .child(meta));
 }
@@ -70,41 +77,46 @@ function isVisible(node = layout()) {
   return (node.children ?? []).some((child) => isVisible(child));
 }
 
+function showDisplay(anchor, page) {
+  const zoom = Number(settings().zoom) || 1;
+  const width = layout()?.children?.find((child) => child.id === "sidebar")?.size?.px ?? 342;
+  const point = anchor ?? { x: (width - 33) * zoom, y: 50 * zoom, width: 24 * zoom, height: 24 * zoom };
+  const at = { x: Math.max(0, point.x + point.width - PANEL_WIDTH * zoom), y: point.y + point.height + 3 };
+  openOverlay({ mod: MOD, kind: "popup", frame: "none", width: MENU_WIDTH, height: MENU_HEIGHT, at,
+    props: { displayMenu: true, page } });
+}
+
 export default class PaseoWorkspaces extends View {
+  async close() { this.display?.close(); }
+
   init(_props, cx) {
-    this.machine = "all";
-    this.expanded = false;
+    const options = props();
+    if (options?.displayMenu) {
+      this.display = new DisplayMenu(cx, options.page);
+      return;
+    }
+    this.expanded = new Set();
     this.collapsed = new Set();
-    this.displayOpen = false;
-    if (!checking()) cx.timer.every(60_000, (cx) => {
+    if (checking()) return;
+    cx.timer.every(60_000, (cx) => {
       if (window()?.visible && isVisible()) cx.notify();
     });
-  }
-
-  menu(palette, currentSpaces) {
-    const machines = new Set(currentSpaces.map((space) => space.machine).filter(Boolean));
-    if (this.machine && this.machine !== "all") machines.add(this.machine);
-    const choices = [["all", "All machines"], [null, "This machine"], ...[...machines].sort().map((machine) => [machine, machine])];
-    const menu = v_flex().mx(8).mb(4).p(4).gap(2).rounded(8).bg(palette.selected);
-    for (const [scope, title] of choices) {
-      menu.child(button(h_flex().h(28).rounded(5).px(8).justify_between(), `machine-${scope}`, title, palette, (_event, cx) => {
-        this.machine = scope;
-        this.expanded = false;
-        this.displayOpen = false;
-        cx.notify();
-      }).child(label(title, 13, palette.title))
-        .when(this.machine === scope, (element) => element.child(icon("check", 12, palette.muted))));
-    }
-    return menu;
+    cx.spawn(async () => {
+      for (;;) {
+        if (await nextCommand() === "display") showDisplay(this.anchor);
+      }
+    });
   }
 
   render() {
     const palette = colors();
-    if (!checking() && !isVisible()) return div().size_full().bg(palette.background);
+    if (!this.display && !checking() && !isVisible()) return div().size_full().bg(palette.background);
     const now = Date.now();
     const currentSpaces = spaces();
     const rows = workspaceRows({ spaces: currentSpaces, agents: agents(), panes: panes(), focus: focused() });
-    const groups = groupedRows(rows, { machine: this.machine, expanded: this.expanded });
+    if (this.display) return this.display.render(filterChoices(rows, [null, ...machines().map((machine) => machine.name)]));
+    const { prefs, filters } = displayState();
+    const groups = groupedRows(rows, prefs, filters, this.expanded);
     const body = v_flex().id("workspace-scroll").w_full().flex_1().min_h(0).px(8).overflow_y_scroll();
 
     for (const group of groups) {
@@ -115,32 +127,38 @@ export default class PaseoWorkspaces extends View {
           else this.collapsed.add(group.id);
           cx.notify();
         }).child(icon(closed ? "right" : group.icon, 16, palette[group.color]))
-        .child(label(group.title, 14, palette.muted)));
+        .child(label(group.title, 14, palette.muted).flex_1().min_w(0).truncate())
+        .when(Boolean(group.detail), (row) => row.child(label(group.detail, 11, palette.dim).max_w(96).truncate())));
 
       if (closed) continue;
       body.child(div().h(6).flex_none());
-      for (const row of group.rows) body.child(workspaceRow(row, palette, now)).child(div().h(2).flex_none());
+      for (const row of group.rows) body.child(workspaceRow(row, palette, now, prefs)).child(div().h(2).flex_none());
       if (group.canToggle) {
-        const text = this.expanded ? "Show less" : "Show more";
-        body.child(button(h_flex().w_full().h(38).flex_none().pl(16).gap(8).rounded(9), "show-more", text, palette, (_event, cx) => {
-          this.expanded = !this.expanded;
+        const expanded = this.expanded.has(group.id);
+        const text = expanded ? "Show less" : "Show more";
+        body.child(button(h_flex().w_full().h(38).flex_none().pl(16).gap(8).rounded(9), `show-more-${group.id}`, text, palette, (_event, cx) => {
+          if (expanded) this.expanded.delete(group.id);
+          else this.expanded.add(group.id);
           cx.notify();
-        }).child(icon(this.expanded ? "up" : "down", 16, palette.muted)).child(label(text, 14, palette.muted)));
+        }).child(icon(expanded ? "up" : "down", 16, palette.muted)).child(label(text, 14, palette.muted)));
       }
       body.child(div().h(12).flex_none());
     }
 
-    if (!groups.length) body.child(div().px(8).py(12).child(label("No agent sessions", 13, palette.muted)));
+    const filtered = filters.hosts.size || filters.projects.size;
+    if (!groups.length) {
+      body.child(div().px(8).py(12).child(label(rows.length ? "No workspaces match" : "No agent sessions", 13, palette.muted)));
+      if (filtered) body.child(button(h_flex().h(30).px(8).rounded(5), "clear-filters", "Clear filters", palette, clearFilters)
+        .child(label("Clear filters", 13, palette.title)));
+    }
 
     return v_flex().size_full().min_h(0).bg(palette.background)
       .child(h_flex().w_full().h(32).flex_none().pl(16).pr(9).justify_between()
         .child(label("Workspaces", 12, palette.muted))
-        .child(button(h_flex().size(24).justify_center().rounded(6), "display", "Display preferences", palette, (_event, cx) => {
-          this.displayOpen = !this.displayOpen;
-          cx.notify();
-        }).tooltip(this.machine === "all" ? "Display preferences" : `Machine: ${this.machine ?? "This machine"}`)
-          .child(icon("sliders", 12, palette.muted))))
-      .when(this.displayOpen, (element) => element.child(this.menu(palette, currentSpaces)))
+        .child(button(h_flex().size(24).justify_center().rounded(6), "display", "Display preferences", palette, () => showDisplay(this.anchor))
+          .on_mouse_down("left", (event) => { this.anchor = event.bounds; })
+          .tooltip(filtered ? "Display preferences · filters active" : "Display preferences")
+          .child(icon("sliders", 12, filtered ? palette.working : palette.muted))))
       .child(body);
   }
 }

@@ -2,6 +2,7 @@
   "place": "none",
   "title": "Paseo Workspaces",
   "palette": [
-    { "title": "Open Herdr Paseo", "command": "layout.switch", "args": { "name": "herdr-paseo" }, "words": "workspace sidebar theme" }
+    { "title": "Open Herdr Paseo", "command": "layout.switch", "args": { "name": "herdr-paseo" }, "words": "workspace sidebar theme" },
+    { "title": "Paseo: Display preferences", "command": "herdr-paseo.display", "words": "workspace grouping filters" }
   ]
 }
