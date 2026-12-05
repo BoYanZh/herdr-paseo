@@ -1,2 +1,22 @@
-# herdr-paseo
-Standalone Paseo-style layout and dark theme for Herdr Desktop
+# Herdr Paseo
+
+A standalone [Herdr Desktop](https://herdr.dev/) layout and dark theme modeled on the Workspaces sidebar in [Paseo v0.19.1](https://github.com/getpaseo/paseo/tree/v0.19.1/packages/app/src/components/sidebar). It does not require T3 or Paseo to be installed. Tabs, terminals, and the Files/Changes panel use Herdr's built-in components.
+
+## Install
+
+Requires Herdr Desktop 0.1.20 or later. Copy these entries into the corresponding directories under Herdr's app config (`~/.config/herdr-app`, or `%USERPROFILE%\.config\herdr-app` on Windows; `HERDR_APP_HOME` overrides it):
+
+| From this repo | Into the config directory |
+| --- | --- |
+| `layouts/herdr-paseo.json` | `layouts/` |
+| `themes/herdr-paseo.json` | `themes/` |
+| `mods/herdr-paseo/` | `mods/` |
+
+Copy the mod and theme before the layout. In Herdr, select **Herdr Paseo** in the layout picker, or run `herdr-app do layout.switch --name herdr-paseo`. On Windows, use `herdr-app.exe`. To switch back, use Herdr's layout picker. No keys or existing layouts are overwritten.
+
+## Workspaces
+
+- Click a row to focus the existing agent terminal, including sessions on remote machines. The display button filters by machine.
+- **Needs input**, **Ready to review**, and **Working** show blocked, unread-finished, and running agents. **Done** lists idle agents, not necessarily successful runs. It starts with seven rows; **Show more** reveals the rest. The selected row stays visible when the list is shortened.
+- Relative timestamps use Herdr's own status data. If an older Core did not report a timestamp and Herdr has not seen a change, the field stays blank.
+- The sidebar uses only Herdr model data and focus commands. It makes no network requests, runs no subprocesses, and does not read terminal output or alter Core/relay settings.

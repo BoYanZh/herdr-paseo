@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Paseo Workspaces",
+  "palette": [
+    { "title": "Open Herdr Paseo", "command": "layout.switch", "args": { "name": "herdr-paseo" }, "words": "workspace sidebar theme" }
+  ]
+}
