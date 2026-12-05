@@ -19,7 +19,7 @@ Copy the mod and theme before the layout. In Herdr, select **Herdr Paseo** in th
 ## Workspaces
 
 - Click a row to focus the existing agent terminal, including sessions on remote machines.
-- The sliders button opens **Grouping** (Project or Status), **Title** (title or branch), **Show** (project, branch, host, last activity), and multi-select **Host** and **Project** filters. **Show background** includes tabs put away with Herdr’s Settle command; there is no separate Paseo background-workspace flag. Preferences stay on this computer. The command palette can also open **Paseo: Display preferences**.
+- The sliders button opens **Grouping** (Project or Status), **Title** (title or branch), **Show** (project, branch, host, last activity), and multi-select **Host** and **Project** filters. Preferences stay on this computer. The command palette can also open **Paseo: Display preferences**.
 - Project grouping uses the host and working-directory path Herdr reports, not a Git-root lookup. Branch title falls back to the session title when no branch is reported. Paseo-only PR, CI, service, and label controls are not shown.
 - **Needs input**, **Ready to review**, and **Working** show blocked, unread-finished, and running agents. **Done** lists idle agents, not necessarily successful runs. It starts with seven rows; **Show more** reveals the rest. The selected row stays visible when the list is shortened.
 - Relative timestamps use Herdr's own status data. If an older Core did not report a timestamp and Herdr has not seen a change, the field stays blank.

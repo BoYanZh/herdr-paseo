@@ -20,7 +20,6 @@ export function displayPreferences(saved) {
     title: saved?.title === "branch" ? "branch" : "title",
     show: Object.fromEntries(DISPLAY_FIELDS.map(([field]) => [field,
       typeof saved?.show?.[field] === "boolean" ? saved.show[field] : field !== "branch"])),
-    background: saved?.background !== false,
   };
 }
 
@@ -70,7 +69,7 @@ export function workspaceRows({ spaces, agents, panes, focus }) {
       id: agent.address, pane: agent.pane, tab: tab.id, status: agent.status, title, path, project,
       projectId: JSON.stringify([space.machine, path || space.name]),
       branch: pane?.branch || space.branch || "",
-      background: Boolean(tab.settled), machine: space.machine, timestamp, seq: agent.seq ?? 0,
+      machine: space.machine, timestamp, seq: agent.seq ?? 0,
       initial: project.normalize("NFKC").match(/[\p{L}\p{N}]/u)?.[0].toUpperCase() ?? "·",
       selected: agent.focused || focus?.pane === agent.pane || focus?.terminal === agent.address,
     }];
@@ -96,8 +95,8 @@ export function filterChoices(rows, machines) {
 
 export function groupedRows(rows, prefs, filters, expanded) {
   const { hosts, projects } = filters;
-  const ordered = rows.filter((row) => (prefs.background || !row.background)
-    && (!hosts.size || hosts.has(row.machine)) && (!projects.size || projects.has(row.projectId)))
+  const ordered = rows.filter((row) => (!hosts.size || hosts.has(row.machine))
+    && (!projects.size || projects.has(row.projectId)))
     .sort((left, right) => (right.timestamp ?? 0) - (left.timestamp ?? 0)
       || right.seq - left.seq || left.id.localeCompare(right.id));
   const buckets = new Map();

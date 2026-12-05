@@ -93,7 +93,7 @@ export class DisplayMenu {
   select(index, cx, childAt = -1) {
     if (this.page === index && this.childAt === childAt) return;
     this.page = index;
-    this.rootAt = index < 0 ? PAGES.length : index;
+    this.rootAt = index;
     this.childAt = childAt;
     cx.notify();
   }
@@ -109,10 +109,6 @@ export class DisplayMenu {
       choose(page, option.value, state);
       cx.notify();
     };
-    const toggleBackground = (cx) => {
-      choose("background", !state.prefs.background, state);
-      cx.notify();
-    };
     const divider = () => div().h(1).flex_none().mx(5).my(4).bg(palette.border);
     const root = menuPanel("display-main", palette);
     for (const [index, [key, title]] of PAGES.entries()) {
@@ -124,17 +120,12 @@ export class DisplayMenu {
       root.child(item(`display-${key}`, title, palette, this.rootAt === index, "right", null,
         (_event, cx) => this.select(index, cx), (cx) => this.select(index, cx), value));
     }
-    root.child(divider()).child(item("display-background", "Show background", palette,
-      this.rootAt === PAGES.length, state.prefs.background ? "tick" : null, null,
-      (_event, cx) => toggleBackground(cx), (cx) => this.select(-1, cx))
-      .tooltip("Include agent tabs put away with Herdr’s Settle command"));
-
     const element = h_flex().id("display-menu").w_full().h_full().items_start().gap(4).track_focus(this.focus)
       .on_key_down((event, cx) => {
         const { key } = event;
         if (key === "escape") close();
         else if (key === "left" && entries.length) { this.page = -1; this.childAt = -1; }
-        else if (key === "right" && this.rootAt < PAGES.length) this.select(this.rootAt, cx, 0);
+        else if (key === "right") this.select(this.rootAt, cx, 0);
         else if (key === "up" || key === "down") {
           const step = key === "up" ? -1 : 1;
           if (this.childAt >= 0) {
@@ -143,11 +134,10 @@ export class DisplayMenu {
           }
           else {
             this.page = -1;
-            this.rootAt = (this.rootAt + step + PAGES.length + 1) % (PAGES.length + 1);
+            this.rootAt = (this.rootAt + step + PAGES.length) % PAGES.length;
           }
         } else if (key === "enter" || key === "space") {
           if (this.childAt >= 0) pick(entries[this.childAt], cx);
-          else if (this.rootAt === PAGES.length) toggleBackground(cx);
           else this.select(this.rootAt, cx, 0);
         } else return;
         cx.stop_propagation();

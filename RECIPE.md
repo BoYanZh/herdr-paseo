@@ -12,7 +12,7 @@ At the left, a 342 px sidebar starts with Herdr’s native controls, then a comp
 
 The default Status grouping shows Needs input for blocked agents, Ready to review for unread completions, Working for active agents, and Done for idle agents. Click a heading to fold it. After seven rows, previously hidden idle rows can be shown with **Show more**; active rows and the selected row stay visible in their open group. Click a session to focus its existing terminal.
 
-Open the sliders menu to group by status or project, use the session title or a branch name, toggle individual metadata fields, and filter by any number of hosts or projects. Hover a category or use the arrow keys to open its submenu; click or press Enter to select, Escape to close. The background toggle includes agents on settled tabs. Filters and display choices stay on the current computer.
+Open the sliders menu to group by status or project, use the session title or a branch name, toggle individual metadata fields, and filter by any number of hosts or projects. Hover a category or use the arrow keys to open its submenu; click or press Enter to select, Escape to close. Filters and display choices stay on the current computer.
 
 ## Built from
 
@@ -20,7 +20,7 @@ Open the sliders menu to group by status or project, use the session title or a 
 
 ## Watch out
 
-`Project` keys combine machine and working-directory path; they are not Git repository identities. Branches and timestamps stay absent if the native model has none, and branch-title mode falls back to the session title. Done means idle, not successful. The background toggle maps to Herdr’s settled tabs, not Paseo’s background flag. No T3, Paseo daemon, or custom shortcuts are required.
+`Project` keys combine machine and working-directory path; they are not Git repository identities. Branches and timestamps stay absent if the native model has none, and branch-title mode falls back to the session title. Done means idle, not successful. No T3, Paseo daemon, or custom shortcuts are required.
 
 ## Done when
 
