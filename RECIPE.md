@@ -6,7 +6,7 @@ Herdr’s normal tabs and terminals sit beside a dark Workspaces sidebar inspire
 
 ## What you see
 
-At the left, a 342 px sidebar starts with Herdr’s native controls, then a compact Workspaces heading and sliders button. Each row has a 16 px colored project initial, a one-line title, an optional line of project/branch/host metadata, and a right-aligned activity time. The selected row sits on a rounded `#272729` highlight against `#141416`. The dark menu has two 196 px panels with checkmarks for the current choices. Native tabs, active terminal panes, and optional Files/Changes sit to the right.
+At the left, a 342 px sidebar starts with Herdr’s native controls, then a compact Workspaces heading and sliders button. Each row has a 16 px colored project initial, a one-line title, an optional line of project/branch/host metadata, and a right-aligned activity time. The selected row sits on a rounded `#272729` highlight against `#141416`. The dark menu has two 196 px panels with checkmarks for the current choices. A 41 px footer holds Herdr’s machine menu and Settings button. Native tabs, active terminal panes, and optional Files/Changes sit to the right.
 
 ## How it behaves
 

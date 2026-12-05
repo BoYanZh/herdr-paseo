@@ -35,7 +35,7 @@
           "id": "workspaces", "type": "block", "content": { "mod": "herdr-paseo" }
         },
         {
-          "id": "sidebar-footer", "type": "block", "size": { "px": 32 },
+          "id": "sidebar-footer", "type": "block", "size": { "px": 41 },
           "content": { "mod": "sheet-side", "props": { "part": "foot" } }
         }
       ]
